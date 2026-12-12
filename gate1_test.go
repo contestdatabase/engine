@@ -12,6 +12,7 @@ func TestGate1AcceptsSpec(t *testing.T) {
 	cases := map[string]string{
 		"contests/*.acd.yaml":       SchemaContest,
 		"examples/*.acd.yaml":       SchemaContest,
+		"instances/*.acd.yaml":      SchemaInstance,
 		"primitives/*.vectors.yaml": SchemaVectors,
 	}
 	n := 0
@@ -26,8 +27,8 @@ func TestGate1AcceptsSpec(t *testing.T) {
 			})
 		}
 	}
-	if n < 16 {
-		t.Fatalf("checked %d files, want at least 16", n)
+	if n < 22 {
+		t.Fatalf("checked %d files, want at least 22", n)
 	}
 }
 
