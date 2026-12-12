@@ -22,52 +22,20 @@ func TestParseSpecExpressions(t *testing.T) {
 		if err := Decode(readSpec(t, path), &c); err != nil {
 			t.Fatal(err)
 		}
-		conds, formula := expressionsOf(c)
-		for _, src := range conds {
+		for _, l := range expressionsOf(c) {
 			n++
-			if _, err := ParseCondition(src); err != nil {
-				t.Errorf("%s: %q: %v", path, src, err)
+			parse := ParseCondition
+			if l.Formula {
+				parse = ParseFormula
 			}
-		}
-		n++
-		if _, err := ParseFormula(formula); err != nil {
-			t.Errorf("%s: formula %q: %v", path, formula, err)
+			if _, err := parse(l.Src); err != nil {
+				t.Errorf("%s%s: %q: %v", path, l.Path, l.Src, err)
+			}
 		}
 	}
 	if n < 50 {
 		t.Fatalf("parsed %d expressions, want at least 50", n)
 	}
-}
-
-func expressionsOf(c Contest) (conds []string, formula string) {
-	add := func(s string) {
-		if s != "" {
-			conds = append(conds, s)
-		}
-	}
-	for _, b := range c.Exchange {
-		add(b.When)
-	}
-	for _, r := range c.Scoring.QSOValid {
-		add(r.When)
-	}
-	for _, r := range c.Scoring.QSOPoints {
-		add(r.When)
-	}
-	for _, m := range c.Scoring.Multipliers {
-		add(m.When)
-	}
-	for _, d := range c.Scoring.Derive {
-		add(d)
-	}
-	for _, d := range c.Definitions {
-		add(d.Expr)
-	}
-	for _, f := range c.OperatorProfile {
-		add(f.RequiredWhen)
-		add(f.Derive)
-	}
-	return conds, c.Scoring.Formula
 }
 
 func TestParseCondition(t *testing.T) {

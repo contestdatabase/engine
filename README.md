@@ -16,7 +16,7 @@ work; the rest follows.
 | Loader | YAML/JSON → Go types → canonical JSON | done |
 | Gate 1 | schema check against the embedded schemas | done |
 | Expressions | parser for conditions and `formula` | done |
-| Gate 2 | the checks in `spec/GATES.md` the schema cannot do | open |
+| Gate 2 | the checks in `spec/GATES.md` the schema cannot do | references done; expressions, completeness open |
 | Primitives | the nine primitives, each against its vectors | open |
 | Evaluator | score with a per-QSO breakdown | open |
 | Gate 3 + CLI | conformance cases, `acd validate`, `acd score` | open |
@@ -31,6 +31,10 @@ problems, err := engine.Gate1(tree, engine.SchemaContest)
 for _, p := range problems {
 	fmt.Println(p)                        // /identity: missing property 'slug'
 }
+
+var c engine.Contest
+err = engine.Decode(data, &c)
+problems = engine.Gate2(c)              // after gate 1 passed
 ```
 
 `Parse` rejects what JSON cannot express: duplicate keys, anchors and aliases,

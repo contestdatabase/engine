@@ -17,5 +17,9 @@
   descent over the two grammars of `expression-language.md`, stdlib only. They
   return a tree whose `String` is fully parenthesised, or a `SyntaxError` with
   the byte offset. Grammar only: path depth, namespaces and types are gate 2.
+- **Gate 2, references:** `Gate2` runs checks 1–7, 10–14, 19 and 20 of
+  `spec/GATES.md` on a decoded contest. `Categories` expands every `expand`
+  in the spec's dimension order. The primitive signatures are a table in the
+  engine, held against the spec's vector files by a test.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`
   pattern with a lookahead that Go cannot compile.
