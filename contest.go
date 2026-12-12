@@ -10,7 +10,6 @@ package engine
 type Contest struct {
 	ACD             string                `json:"acd"`
 	Version         int                   `json:"version"`
-	Status          string                `json:"status"`
 	Identity        Identity              `json:"identity"`
 	Schedule        Schedule              `json:"schedule"`
 	Operating       Operating             `json:"operating"`
