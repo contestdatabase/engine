@@ -26,5 +26,14 @@
   type checked against the table in `expression-language.md`. A declared
   profile field that is never read or sent is a warning: `Problem` has a
   `Warning` flag.
+- **Gate 2, completeness:** checks 21–24. Scoring that reads `me.*` needs two
+  conformance cases that differ in a field it reads; a field that is derived
+  counts as differing when its source does. Warnings for a dimension set in
+  only some categories, for a constant dimension no constraint selects on,
+  and for two constraints of one type that set the same field differently
+  for the same category. Check 19 now also requires an expanded dimension to
+  be set through its field. Gate 2 is complete except check 25 (instances).
+- `make test` pins `spec` to its latest `main` first; CI fails if the
+  committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`
   pattern with a lookahead that Go cannot compile.

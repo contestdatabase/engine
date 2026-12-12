@@ -25,6 +25,10 @@ func Gate2(c Contest) []Problem {
 	g.cabrilloName()
 	g.typeCheck()
 	g.unreadProfileFields()
+	g.conformanceCases()
+	g.partialDimensions()
+	g.constantDimensions()
+	g.contradictions()
 	sortProblems(g.out)
 	return g.out
 }
@@ -120,6 +124,14 @@ func (g *gate2) placeholders() {
 				if cat.Expand == nil || len(expandValues(*cat.Expand, m[1])) == 0 {
 					g.fail(ptr("categories", i), "{%s} is not enumerated by this category's expand", m[1])
 				}
+			}
+		}
+		for _, dim := range dimensions {
+			if cat.Expand == nil || len(expandValues(*cat.Expand, dim)) == 0 {
+				continue
+			}
+			if v, _ := dimension(cat, dim); v != "{"+dim+"}" {
+				g.fail(ptr("categories", i, dim), "expand enumerates %s, so the field must be \"{%s}\"", dim, dim)
 			}
 		}
 	}

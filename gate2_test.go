@@ -18,7 +18,11 @@ func TestGate2AcceptsSpec(t *testing.T) {
 	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
 			for _, p := range runGate2(t, string(readSpec(t, path))) {
-				t.Error(p)
+				if p.Warning && !strings.Contains(p.Message, "contradicts") {
+					t.Log(p) // for the author to judge, not a failure
+				} else {
+					t.Error(p)
+				}
 			}
 		})
 	}
@@ -82,6 +86,12 @@ func TestGate2Rejects(t *testing.T) {
 		{17, `required_when: "me.wve"`, `required_when: "me.check == 'AB'"`, "/operator_profile/4/required_when", "may not read the profile field me.check"},
 		{17, `required_when: "me.wve"`, `required_when: "band == '20m'"`, "/operator_profile/4/required_when", "may only read me.*"},
 		{18, `expr: "dxcc in ['K', 'VE']"`, `expr: "wve"`, "/definitions/wve/expr", "definitions do not call each other"},
+		{19, "    mode: ssb\n    power: \"{power}\"\n", "    mode: ssb\n", "/categories/3/power", `the field must be "{power}"`},
+		{21, "call: W1AW\n      category: so-low-20m\n      check: \"72\"\n      locator: FN31PR\n", "call: HB9HIL\n      category: soab-mixed-hp\n      check: \"72\"\n", "/conformance", "no two cases differ in me.band"},
+		{21, secondCase, "", "/conformance", "at least two cases are needed, not 1"},
+		{22, "    mode: ssb\n    power: \"{power}\"\n", "    power: \"{power}\"\n", "/categories", "warning: mode is set only in soab-mixed-hp, soab-cw-lp, ms-high, md, school, swl"},
+		{23, "    mode: ssb\n    power: \"{power}\"\n", "    mode: ssb\n    time: 6-hours\n    power: \"{power}\"\n", "/categories", "warning: time is 6-hours in every category"},
+		{24, "    except: { station: school } # otherwise it contradicts the entry below\n", "", "/constraints/7", "warning: contradicts /constraints/6 on required for school"},
 	}
 	for _, c := range cases {
 		if strings.Count(src, c.find) != 1 {
@@ -100,6 +110,19 @@ func TestGate2Rejects(t *testing.T) {
 		}
 	}
 }
+
+const secondCase = `  - operator:
+      call: W1AW
+      category: so-low-20m
+      check: "72"
+      locator: FN31PR
+      location: CT
+      zone: 5
+
+    log:
+      - { time: "2026-04-25T14:10Z", band: 20m, mode: SSB, call: HB9AA, rst: 59, canton: ZH }
+      - { time: "2026-04-25T14:12Z", band: 20m, mode: SSB, call: DL1ABC, rst: 59, serial: "012" }
+`
 
 func TestCategoriesOrder(t *testing.T) {
 	var c Contest
