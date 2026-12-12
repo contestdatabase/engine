@@ -40,6 +40,10 @@
 - **Primitives, cty:** `resolve_dxcc`, `resolve_continent` and
   `resolve_country` against `cty.dat` from `spec/data`, read as `cty` (DXCC,
   without the starred entries) or `cqww-countries` (with them).
+- **Primitives, complete:** `is_in_dataset` against `arrl-sections`
+  (`adif-3.1.8`, deleted sections are no keys) and `resolve_wpx_prefix`
+  against `prefix-allocations` (`cty.dat`, asked only whether a prefix is
+  allocated). All nine primitives pass all their vectors.
 - `make test` pins `spec` to its latest `main` first; CI fails if the
   committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`

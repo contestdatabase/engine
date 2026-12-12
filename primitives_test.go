@@ -52,7 +52,7 @@ func TestPrimitiveVectors(t *testing.T) {
 	for path, v := range readVectors(t) {
 		sig := primitives[v.Primitive]
 		if sig.Call == nil {
-			t.Logf("%s: not implemented yet", v.Primitive)
+			t.Errorf("%s: not implemented", v.Primitive)
 			continue
 		}
 		for _, vec := range v.Vectors {

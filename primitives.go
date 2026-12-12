@@ -20,7 +20,7 @@ type signature struct {
 	Version string
 	Params  []string
 	Returns string
-	Call    func(args []any) any // nil until the primitive is implemented
+	Call    func(args []any) any
 }
 
 // primitives are the contracts this engine implements.
@@ -28,10 +28,10 @@ var primitives = map[string]signature{
 	"resolve_dxcc":           {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Key })},
 	"resolve_continent":      {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Cont })},
 	"resolve_country":        {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Key })},
-	"resolve_wpx_prefix":     {"1", []string{"callsign", "dataset"}, "string", nil},
+	"resolve_wpx_prefix":     {"1", []string{"callsign", "dataset"}, "string", resolveWPXPrefix},
 	"is_maritime_mobile":     {"1", []string{"callsign"}, "boolean", hasPart("MM")},
 	"is_aeronautical_mobile": {"1", []string{"callsign"}, "boolean", hasPart("AM")},
-	"is_in_dataset":          {"1", []string{"string", "dataset"}, "boolean", nil},
+	"is_in_dataset":          {"1", []string{"string", "dataset"}, "boolean", isInDataset},
 	"normalize_call":         {"1", []string{"callsign"}, "callsign", normalizeCall},
 	"qrb":                    {"1", []string{"locator", "locator"}, "number", qrb},
 }

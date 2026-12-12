@@ -13,12 +13,18 @@ import (
 // scoring.reference_data.
 func loadDataset(name, version string) (any, error) {
 	switch name {
-	case "cty", "cqww-countries":
+	case "cty", "cqww-countries", "prefix-allocations":
 		b, err := fs.ReadFile(spec.FS, "data/cty/"+version+"/cty.dat")
 		if err != nil {
 			return nil, fmt.Errorf("dataset %s %s: %w", name, version, err)
 		}
 		return parseCty(string(b), name == "cqww-countries")
+	case "arrl-sections":
+		b, err := fs.ReadFile(spec.FS, "data/adif/"+version+"/arrl_section.tsv")
+		if err != nil {
+			return nil, fmt.Errorf("dataset %s %s: %w", name, version, err)
+		}
+		return parseSections(string(b))
 	}
 	return nil, fmt.Errorf("dataset %s: unknown to this engine", name)
 }
@@ -132,4 +138,86 @@ func ctyPrimitive(field func(ctyHit) string) func([]any) any {
 		}
 		return field(hit)
 	}
+}
+
+// keys is a dataset that is only a set of valid values.
+type keys map[string]bool
+
+// parseSections reads the ADIF ARRL Section table: abbreviation, from date,
+// deleted date. A deleted section is not a key.
+func parseSections(data string) (keys, error) {
+	out := keys{}
+	lines := strings.Split(strings.TrimSuffix(data, "\n"), "\n")
+	for _, line := range lines[1:] {
+		f := strings.Split(line, "\t")
+		if len(f) != 3 {
+			return nil, fmt.Errorf("arrl-sections: malformed line %q", line)
+		}
+		if f[2] == "" {
+			out[f[0]] = true
+		}
+	}
+	return out, nil
+}
+
+// isInDataset compares exactly: no case folding, no trimming. An absent
+// value is unknown, not false.
+func isInDataset(args []any) any {
+	v, ok := args[0].(string)
+	k, isKeys := args[1].(keys)
+	if !ok || !isKeys {
+		return Unknown{}
+	}
+	return k[v]
+}
+
+// Mode identifiers that are dropped before anything else (WPX rule 5).
+var wpxDrop = map[string]bool{"MM": true, "M": true, "A": true, "E": true, "J": true, "P": true}
+
+var wpxPrefix = regexp.MustCompile(`^[A-Z0-9]*[0-9]`)
+
+// resolveWPXPrefix applies the WPX rules in the order 5, 2, 3, 4, 1.
+func resolveWPXPrefix(args []any) any {
+	call, ok := args[0].(string)
+	c, isCty := args[1].(*cty)
+	if !ok || !isCty {
+		return Absent{}
+	}
+	var parts []string
+	for p := range strings.SplitSeq(strings.ToUpper(call), "/") {
+		if !wpxDrop[p] {
+			parts = append(parts, p)
+		}
+	}
+	switch len(parts) {
+	case 1:
+		call := parts[0]
+		if !strings.ContainsAny(call, "0123456789") {
+			if len(call) < 2 {
+				return Absent{}
+			}
+			return call[:2] + "0" // rule 4
+		}
+		if p := wpxPrefix.FindString(call); p != "" {
+			return p // rule 1
+		}
+	case 2:
+		added := parts[0]
+		if len(parts[1]) < len(added) {
+			added = parts[1]
+		}
+		if _, allocated := c.lookup(added); !allocated {
+			return Absent{} // rule 2
+		}
+		if !strings.ContainsAny(added, "0123456789") {
+			if len(added) < 2 {
+				return Absent{}
+			}
+			return added[:2] + "0" // rule 3
+		}
+		if p := wpxPrefix.FindString(added); p != "" {
+			return p
+		}
+	}
+	return Absent{}
 }
