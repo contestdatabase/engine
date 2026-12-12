@@ -18,7 +18,7 @@ work; the rest follows.
 | Expressions | parser for conditions and `formula` | done |
 | Gate 2 | the checks in `spec/GATES.md` the schema cannot do | checks 1–24 done; 25 (instances) comes with phase 2 |
 | Primitives | the nine primitives, each against its vectors | done |
-| Evaluator | score with a per-QSO breakdown | open |
+| Evaluator | score with a per-QSO breakdown | done; constraints not yet evaluated |
 | Gate 3 + CLI | conformance cases, `acd validate`, `acd score` | open |
 
 ## Use

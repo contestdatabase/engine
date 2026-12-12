@@ -44,6 +44,13 @@
   (`adif-3.1.8`, deleted sections are no keys) and `resolve_wpx_prefix`
   against `prefix-allocations` (`cty.dat`, asked only whether a prefix is
   allocated). All nine primitives pass all their vectors.
+- **Evaluator:** `Score(contest, profile, log)` checks the profile, then per
+  QSO: sender's exchange branch, validity, dupe, points, multipliers, and
+  the formula. Three-valued logic over absent values; a received element the
+  sender's branch carries and scoring names makes the QSO invalid when it is
+  missing. Each QSO is broken down with its rule, new multipliers, the reason
+  it is invalid and the absent values read. All eleven hand-calculated
+  conformance cases come out exactly. Constraints are not evaluated yet.
 - `make test` pins `spec` to its latest `main` first; CI fails if the
   committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`
