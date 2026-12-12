@@ -25,3 +25,8 @@ jobs:
 
       - name: test
         run: make test
+
+      # make test pins spec to main. If that changed go.mod, the committed pin
+      # is stale and anyone importing engine gets the old spec.
+      - name: pin is current
+        run: git diff --exit-code go.mod go.sum || { echo "spec pin is stale: run make test and commit go.mod/go.sum"; exit 1; }
