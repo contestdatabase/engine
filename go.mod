@@ -1,9 +1,9 @@
 module github.com/contestdatabase/engine
 
-go 1.26
+go 1.27
 
 require (
-	github.com/contestdatabase/spec v0.0.0-20261212162143-2c5d88b55c14
+	github.com/contestdatabase/spec v0.0.0-20261212163302-73e3c8959248
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/text v0.14.0

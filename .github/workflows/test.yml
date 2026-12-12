@@ -10,7 +10,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: golang:1.26
+    container: golang:1.27
     steps:
       # This is a SHA-256 repository. actions/checkout initialises a default
       # (SHA-1) repository before fetching, and older git cannot fetch SHA-256
