@@ -51,6 +51,11 @@
   missing. Each QSO is broken down with its rule, new multipliers, the reason
   it is invalid and the absent values read. All eleven hand-calculated
   conformance cases come out exactly. Constraints are not evaluated yet.
+- **Check 25:** `Gate2Instance(contest, instance)` holds an instance against
+  the definition it names: start on the weekday and time of `window.start`,
+  end on those of `window.end` at second 59, start plus `duration` one second
+  after the end. Checked against the 2026 instances in `spec` and the 2027
+  dates of WA7BNM's contest calendar.
 - **Gate 3:** `Gate3` scores every conformance case. A case that cannot be
   scored or misses its expected totals is an error; a point rule,
   multiplier source or checkable requirement that never matched in any case
