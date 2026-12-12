@@ -1,4 +1,4 @@
-.PHONY: test
+.PHONY: test build
 
 # Pins spec to its latest main first. A changed go.mod belongs in the commit.
 # GOPROXY=direct: the public proxy caches @main and lags behind a fresh push.
@@ -7,3 +7,6 @@ test:
 	test -z "$$(gofmt -l .)"
 	go vet ./...
 	go test ./... -v
+
+build:
+	go build -o bin/acd ./cmd/acd
