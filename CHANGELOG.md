@@ -33,6 +33,10 @@
   and for two constraints of one type that set the same field differently
   for the same category. Check 19 now also requires an expanded dimension to
   be set through its field. Gate 2 is complete except check 25 (instances).
+- **Primitives, computing:** `is_maritime_mobile`, `is_aeronautical_mobile`,
+  `normalize_call` and `qrb`, each held against its vector file. `Absent`
+  and `Unknown` are the values for a field that is not there and for the
+  third truth value.
 - `make test` pins `spec` to its latest `main` first; CI fails if the
   committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`

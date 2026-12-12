@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"encoding/json"
 	"io/fs"
 	"strings"
 	"testing"
@@ -147,25 +146,11 @@ func TestCategoriesOrder(t *testing.T) {
 
 // The table of signatures must agree with the vectors the spec ships.
 func TestPrimitiveTableMatchesVectors(t *testing.T) {
-	paths, _ := fs.Glob(spec.FS, "primitives/*.vectors.yaml")
-	if len(paths) != len(primitives) {
-		t.Errorf("%d vector files, %d primitives in the table", len(paths), len(primitives))
+	files := readVectors(t)
+	if len(files) != len(primitives) {
+		t.Errorf("%d vector files, %d primitives in the table", len(files), len(primitives))
 	}
-	for _, path := range paths {
-		var v struct {
-			Primitive string           `json:"primitive"`
-			Version   string           `json:"version"`
-			Datasets  map[string]any   `json:"datasets"`
-			Vectors   []map[string]any `json:"vectors"`
-		}
-		tree, err := Parse(readSpec(t, path))
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := Canonical(tree)
-		if err := json.Unmarshal(b, &v); err != nil {
-			t.Fatal(err)
-		}
+	for path, v := range files {
 		sig, ok := primitives[v.Primitive]
 		if !ok || sig.Version != v.Version {
 			t.Errorf("%s: %s version %s is not in the table", path, v.Primitive, v.Version)
