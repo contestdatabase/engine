@@ -92,10 +92,8 @@ type Category struct {
 
 // Expand lists the values to cross for each dimension.
 //
-// The spec says the cross product follows the order in which the keys are
-// written. Neither a struct nor canonical JSON with its sorted keys can keep
-// that order. Open in the spec: drop the order, or fix it to the dimension
-// order below.
+// The cross product follows the field order below, which is the dimension
+// order of the spec, not the order in which the keys are written.
 type Expand struct {
 	Operator     []string `json:"operator,omitempty"`
 	Band         []string `json:"band,omitempty"`
