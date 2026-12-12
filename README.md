@@ -8,13 +8,14 @@ complete, scores a log against it.
 as a Go module and never interprets a document itself, so there is exactly one
 reading of the standard.
 
-**Status: under construction.** Loader and gate 1 work; the rest follows.
+**Status: under construction.** Loader, gate 1 and the expression parser
+work; the rest follows.
 
 | Step | What | State |
 |---|---|---|
 | Loader | YAML/JSON → Go types → canonical JSON | done |
 | Gate 1 | schema check against the embedded schemas | done |
-| Expressions | parser for conditions and `formula` | open |
+| Expressions | parser for conditions and `formula` | done |
 | Gate 2 | the checks in `spec/GATES.md` the schema cannot do | open |
 | Primitives | the nine primitives, each against its vectors | open |
 | Evaluator | score with a per-QSO breakdown | open |
