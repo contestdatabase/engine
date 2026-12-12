@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: golang:1.26
+    steps:
+      # This is a SHA-256 repository. actions/checkout initialises a default
+      # (SHA-1) repository before fetching, and older git cannot fetch SHA-256
+      # objects into it. Checking out by hand works with any git version.
+      - name: checkout
+        run: |
+          # The container runs as root, the workspace belongs to the runner user.
+          git config --global --add safe.directory "$PWD"
+          git init -q --object-format=sha256 .
+          git fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: test
+        run: make test

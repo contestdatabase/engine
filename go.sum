@@ -1,0 +1,4 @@
+github.com/contestdatabase/spec v0.0.0-20261212112552-5d13ca7f49d8 h1:RPEQFQdPB+mn0Rd5Vkov4uV9Tdd/2x8iZGJT+zhEb3U=
+github.com/contestdatabase/spec v0.0.0-20261212112552-5d13ca7f49d8/go.mod h1:gCLB9Ds8rc5hmzbP5s6uQ3c9GKNKKJ8K9JjfuFq6Iyo=
+go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
+go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
