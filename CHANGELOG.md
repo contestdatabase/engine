@@ -51,6 +51,13 @@
   missing. Each QSO is broken down with its rule, new multipliers, the reason
   it is invalid and the absent values read. All eleven hand-calculated
   conformance cases come out exactly. Constraints are not evaluated yet.
+- **Gate 3:** `Gate3` scores every conformance case. A case that cannot be
+  scored or misses its expected totals is an error; a point rule,
+  multiplier source or checkable requirement that never matched in any case
+  is a warning. The breakdown records which `qso_valid` requirement rejected
+  a QSO.
+- **CLI:** `acd validate <document>` runs gates 1 to 3, `acd score <document>
+  <entry>` prints the claimed score as JSON.
 - `make test` pins `spec` to its latest `main` first; CI fails if the
   committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`

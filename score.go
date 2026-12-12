@@ -24,6 +24,7 @@ type Result struct {
 type QSOResult struct {
 	Valid       bool     `json:"valid"`
 	Invalid     string   `json:"invalid,omitempty"` // why not
+	Requirement int      `json:"requirement"`       // index into qso_valid that rejected it, -1 if none
 	Dupe        bool     `json:"dupe,omitempty"`
 	Points      float64  `json:"points"`
 	Rule        int      `json:"rule"` // index into qso_points, -1 if none
@@ -50,7 +51,7 @@ func Score(c Contest, profile OperatorProfile, log []LogRecord) (Result, error) 
 	for _, rec := range log {
 		e := &env{s: s, rec: rec, received: map[string]any{}, worked: map[string]any{}, qso: map[string]any{}}
 		q := QSOResult{Rule: -1}
-		q.Invalid = e.validity(readsReceived)
+		q.Invalid, q.Requirement = e.validity(readsReceived)
 		if q.Invalid == "" {
 			q.Valid = true
 			key := e.dupeKey()
@@ -161,30 +162,31 @@ func (s *scorer) receivedReadInScoring() map[string]bool {
 }
 
 // validity picks the sender's exchange branch, takes the received elements
-// from it, and returns why the QSO is invalid, or "".
-func (e *env) validity(readsReceived map[string]bool) string {
+// from it, and returns why the QSO is invalid, or "", with the index of the
+// qso_valid requirement that rejected it, or -1.
+func (e *env) validity(readsReceived map[string]bool) (string, int) {
 	branch := e.branch()
 	for _, el := range branch {
 		v := coerce(e.rec.Exchange[el.Name], el.Type, false)
 		if isAbsent(v) {
 			if readsReceived[el.Name] {
 				e.noteAbsent("received." + el.Name)
-				return "received." + el.Name + " is missing, and the sender's exchange carries it"
+				return "received." + el.Name + " is missing, and the sender's exchange carries it", -1
 			}
 			continue
 		}
 		e.received[el.Name] = v
 	}
-	for _, r := range e.s.c.Scoring.QSOValid {
+	for i, r := range e.s.c.Scoring.QSOValid {
 		if r.When == "" {
 			continue // advisory
 		}
 		// unknown here comes from a failed derivation: the QSO stays valid
 		if e.eval(e.s.parse(r.When), "") == false {
-			return r.Reason
+			return r.Reason, i
 		}
 	}
-	return ""
+	return "", -1
 }
 
 // branch is the first exchange branch whose condition holds with sender

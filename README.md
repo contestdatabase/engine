@@ -1,15 +1,16 @@
 # ACD reference engine
 
 The reference implementation of [ACD](https://github.com/contestdatabase/spec),
-the Amateur Radio Contest Definition. It judges an ACD document and, once
-complete, scores a log against it.
+the Amateur Radio Contest Definition. It judges an ACD document and scores a
+log against it.
 
 **Only the engine judges ACD.** The contestdatabase.org server compiles it in
 as a Go module and never interprets a document itself, so there is exactly one
 reading of the standard.
 
-**Status: under construction.** Loader, gate 1 and the expression parser
-work; the rest follows.
+**Status:** phase 1 complete. Every contest in `spec` and the full example
+pass gates 1 to 3, and the engine reproduces every hand-calculated
+conformance case exactly.
 
 | Step | What | State |
 |---|---|---|
@@ -19,7 +20,7 @@ work; the rest follows.
 | Gate 2 | the checks in `spec/GATES.md` the schema cannot do | checks 1–24 done; 25 (instances) comes with phase 2 |
 | Primitives | the nine primitives, each against its vectors | done |
 | Evaluator | score with a per-QSO breakdown | done; constraints not yet evaluated |
-| Gate 3 + CLI | conformance cases, `acd validate`, `acd score` | open |
+| Gate 3 + CLI | conformance cases, `acd validate`, `acd score` | done |
 
 ## Use
 
@@ -35,7 +36,28 @@ for _, p := range problems {
 var c engine.Contest
 err = engine.Decode(data, &c)
 problems = engine.Gate2(c)              // after gate 1 passed
+problems = engine.Gate3(c)              // scores the conformance cases
+
+res, err := engine.Score(c, profile, log) // claimed score, per-QSO breakdown
 ```
+
+A `Problem` with `Warning` set is for the author to judge; it does not stop
+publication.
+
+## Command line
+
+```
+go install github.com/contestdatabase/engine/cmd/acd@latest
+
+acd validate <document>         gates 1 to 3, one line per finding
+acd score <document> <entry>    the claimed score of an entry, as JSON
+```
+
+An entry has the shape of a conformance case without `expected`:
+`{operator: {...}, log: [...]}`, in YAML or JSON. `acd score` checks the
+document with gates 1 and 2 first and refuses to score one that fails. Exit
+code 0 means passed, 1 that the input has errors, 2 that the command could
+not run.
 
 `Parse` rejects what JSON cannot express: duplicate keys, anchors and aliases,
 merge keys, custom tags, non-string keys, infinity and NaN, multiple documents.
