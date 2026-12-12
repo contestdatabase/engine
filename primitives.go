@@ -25,9 +25,9 @@ type signature struct {
 
 // primitives are the contracts this engine implements.
 var primitives = map[string]signature{
-	"resolve_dxcc":           {"1", []string{"callsign", "dataset"}, "string", nil},
-	"resolve_continent":      {"1", []string{"callsign", "dataset"}, "string", nil},
-	"resolve_country":        {"1", []string{"callsign", "dataset"}, "string", nil},
+	"resolve_dxcc":           {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Key })},
+	"resolve_continent":      {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Cont })},
+	"resolve_country":        {"1", []string{"callsign", "dataset"}, "string", ctyPrimitive(func(h ctyHit) string { return h.Key })},
 	"resolve_wpx_prefix":     {"1", []string{"callsign", "dataset"}, "string", nil},
 	"is_maritime_mobile":     {"1", []string{"callsign"}, "boolean", hasPart("MM")},
 	"is_aeronautical_mobile": {"1", []string{"callsign"}, "boolean", hasPart("AM")},

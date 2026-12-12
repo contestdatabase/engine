@@ -60,6 +60,15 @@ func TestPrimitiveVectors(t *testing.T) {
 			args := make([]any, len(raw))
 			for i, a := range raw {
 				args[i] = vectorValue(a)
+				if m, ok := a.(map[string]any); ok && m["dataset"] != nil {
+					name := m["dataset"].(string)
+					version, _ := v.Datasets[name].(string)
+					d, err := loadDataset(name, version)
+					if err != nil {
+						t.Fatal(err)
+					}
+					args[i] = d
+				}
 			}
 			got, want := sig.Call(args), vectorValue(vec["expect"])
 			if !reflect.DeepEqual(got, want) {

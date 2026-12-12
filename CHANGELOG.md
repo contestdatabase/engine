@@ -37,6 +37,9 @@
   `normalize_call` and `qrb`, each held against its vector file. `Absent`
   and `Unknown` are the values for a field that is not there and for the
   third truth value.
+- **Primitives, cty:** `resolve_dxcc`, `resolve_continent` and
+  `resolve_country` against `cty.dat` from `spec/data`, read as `cty` (DXCC,
+  without the starred entries) or `cqww-countries` (with them).
 - `make test` pins `spec` to its latest `main` first; CI fails if the
   committed pin is stale.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`
