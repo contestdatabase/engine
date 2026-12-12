@@ -61,6 +61,27 @@ func TestGate2Rejects(t *testing.T) {
 		{19, `label: "Single Operator {band} {power}"`, `label: "Single Operator {band} {mode}"`, "/categories/", "{mode} is not enumerated"},
 		{20, "              default: A\n", "", "/value/by_category", "no value and no default for so-high-all"},
 		{20, "  - id: md\n", "  - id: default\n", "/categories/", "reserved"},
+		{8, "worked.country == me.country", "worked.country == me.nope", "/scoring/qso_points/2/when", "me.nope is not declared"},
+		{8, "worked.country == me.country", "worked.country == 'DL'", "/operator_profile/7", "warning: me.country is declared but never read"},
+		{9, "dupe: [worked.call, band, mode]", "dupe: [qso.call, band, mode]", "/scoring/dupe/0", "qso.call does not exist: no derive writes it"},
+		{15, "when: worked.dxcc == 'HB'", "when: sender.dxcc == 'HB'", "/scoring/qso_points/1/when", "only available in exchange"},
+		{15, "when: sender.dxcc == 'HB'", "when: worked.dxcc == 'HB'", "/exchange/0/when", "not available in exchange"},
+		{15, "when: worked.dxcc == 'HB'", "when: dxcc == 'HB'", "/scoring/qso_points/1/when", "needs a namespace"},
+		{15, "when: worked.dxcc == 'HB'", "when: worked.dxcc.x == 'HB'", "/scoring/qso_points/1/when", "exactly two levels"},
+		{15, "when: worked.dxcc == 'HB'", "when: other.dxcc == 'HB'", "/scoring/qso_points/1/when", "unknown namespace"},
+		{15, "is_in_dataset(received.section", "is_in_dataset(received.district", "/scoring/qso_valid/2/when", "no exchange branch sends it"},
+		{15, "when: worked.dxcc == 'HB'", "when: worked.zone == 'HB'", "/scoring/qso_points/1/when", "worked.zone does not exist"},
+		{15, `expr: "dxcc in ['K', 'VE']"`, `expr: "worked.dxcc in ['K', 'VE']"`, "/definitions/wve/expr", "carry no prefix"},
+		{16, "when: worked.dxcc == 'HB'", "when: worked.dxcc == 14", "/scoring/qso_points/1/when", "compares string with number"},
+		{16, "when: me.operator == 'swl'", "when: me.operator", "/scoring/qso_points/0/when", "must be boolean, not string"},
+		{16, "in me.team_members", "in me.check", "/scoring/qso_valid/", "must be a list"},
+		{16, `expr: "dxcc in ['K', 'VE']"`, `expr: "dxcc in ['K', 1]"`, "/definitions/wve/expr", "mixes string and number"},
+		{16, "qrb(me.locator, received.locator)", "qrb(me.locator, received.serial)", "/scoring/derive/qso.qrb", "argument 2 of qrb must be string"},
+		{16, "resolve_wpx_prefix(worked.call, prefix-allocations)", "resolve_wpx_prefix(normalize_call(worked.call), prefix-allocations)", "/scoring/derive/worked.prefix", "without nesting"},
+		{16, "    - else: 1\n", "    - else: { value_of: worked.dxcc }\n", "/scoring/qso_points/4/else/value_of", "value_of needs a number"},
+		{17, `required_when: "me.wve"`, `required_when: "me.check == 'AB'"`, "/operator_profile/4/required_when", "may not read the profile field me.check"},
+		{17, `required_when: "me.wve"`, `required_when: "band == '20m'"`, "/operator_profile/4/required_when", "may only read me.*"},
+		{18, `expr: "dxcc in ['K', 'VE']"`, `expr: "wve"`, "/definitions/wve/expr", "definitions do not call each other"},
 	}
 	for _, c := range cases {
 		if strings.Count(src, c.find) != 1 {
@@ -70,7 +91,7 @@ func TestGate2Rejects(t *testing.T) {
 		found := false
 		ps := runGate2(t, strings.Replace(src, c.find, c.to, 1))
 		for _, p := range ps {
-			if strings.Contains(p.Path, c.path) && strings.Contains(p.Message, c.msg) {
+			if strings.Contains(p.Path, c.path) && strings.Contains(p.String(), c.msg) {
 				found = true
 			}
 		}

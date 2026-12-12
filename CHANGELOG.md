@@ -21,5 +21,10 @@
   `spec/GATES.md` on a decoded contest. `Categories` expands every `expand`
   in the spec's dimension order. The primitive signatures are a table in the
   engine, held against the spec's vector files by a test.
+- **Gate 2, expressions:** checks 8, 9 and 15–18. Every path is resolved to a
+  field that exists and may be read where it stands, and every expression is
+  type checked against the table in `expression-language.md`. A declared
+  profile field that is never read or sent is a warning: `Problem` has a
+  `Warning` flag.
 - Requires `spec` 8f70c89 or later: earlier versions carry a `duration`
   pattern with a lookahead that Go cannot compile.

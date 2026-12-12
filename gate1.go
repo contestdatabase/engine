@@ -20,12 +20,17 @@ import (
 type Problem struct {
 	Path    string `json:"path"` // JSON pointer, "" is the whole document
 	Message string `json:"message"`
+	// Warning marks a finding that does not stop publication.
+	Warning bool `json:"warning,omitempty"`
 }
 
 func (p Problem) String() string {
 	path := p.Path
 	if path == "" {
 		path = "/"
+	}
+	if p.Warning {
+		return path + ": warning: " + p.Message
 	}
 	return path + ": " + p.Message
 }

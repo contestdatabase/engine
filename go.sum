@@ -2,6 +2,8 @@ github.com/contestdatabase/spec v0.0.0-20261212112552-5d13ca7f49d8 h1:RPEQFQdPB+
 github.com/contestdatabase/spec v0.0.0-20261212112552-5d13ca7f49d8/go.mod h1:gCLB9Ds8rc5hmzbP5s6uQ3c9GKNKKJ8K9JjfuFq6Iyo=
 github.com/contestdatabase/spec v0.0.0-20261212114837-8f70c8901d47 h1:eGa9zah/oiCU6OP5RlmemwTYYoZUVKuUcQgMNDhAC9k=
 github.com/contestdatabase/spec v0.0.0-20261212114837-8f70c8901d47/go.mod h1:gCLB9Ds8rc5hmzbP5s6uQ3c9GKNKKJ8K9JjfuFq6Iyo=
+github.com/contestdatabase/spec v0.0.0-20261212123231-b93e0cf631b9 h1:PbNcXO2adaWGtPJidGDOXWrx6eij1ON/GDf8uI134wc=
+github.com/contestdatabase/spec v0.0.0-20261212123231-b93e0cf631b9/go.mod h1:gCLB9Ds8rc5hmzbP5s6uQ3c9GKNKKJ8K9JjfuFq6Iyo=
 github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxKI=
 github.com/dlclark/regexp2 v1.11.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=

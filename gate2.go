@@ -12,7 +12,7 @@ import (
 // against each other. It expects a document that passed gate 1. The number in
 // each comment is the check's number in GATES.md.
 func Gate2(c Contest) []Problem {
-	g := &gate2{c: c, cats: expandAll(c)}
+	g := &gate2{c: c, cats: expandAll(c), meRead: map[string]bool{}}
 	g.expressions()
 	g.placeholders()
 	g.uniqueIDs()
@@ -23,19 +23,26 @@ func Gate2(c Contest) []Problem {
 	g.byGroup()
 	g.elementNames()
 	g.cabrilloName()
+	g.typeCheck()
+	g.unreadProfileFields()
 	sortProblems(g.out)
 	return g.out
 }
 
 type gate2 struct {
-	c     Contest
-	cats  []expanded
-	exprs []located
-	out   []Problem
+	c      Contest
+	cats   []expanded
+	exprs  []located
+	meRead map[string]bool // me.* fields some expression reads
+	out    []Problem
 }
 
 func (g *gate2) fail(path, format string, args ...any) {
 	g.out = append(g.out, Problem{Path: path, Message: fmt.Sprintf(format, args...)})
+}
+
+func (g *gate2) warn(path, format string, args ...any) {
+	g.out = append(g.out, Problem{Path: path, Message: fmt.Sprintf(format, args...), Warning: true})
 }
 
 // located is one expression of the document and where it stands.
@@ -43,40 +50,44 @@ type located struct {
 	Path    string
 	Src     string
 	Formula bool
-	Expr    Expr // nil if it does not parse
+	Kind    string // exchange, scoring, derive, definition, required_when, formula
+	Def     string // the definition's name, for Kind definition
+	Expr    Expr   // nil if it does not parse
 }
 
 // expressionsOf lists every expression of a document.
 func expressionsOf(c Contest) []located {
 	var out []located
-	add := func(src string, formula bool, segs ...any) {
+	add := func(src, kind string, segs ...any) {
 		if src != "" {
-			out = append(out, located{Path: ptr(segs...), Src: src, Formula: formula})
+			out = append(out, located{Path: ptr(segs...), Src: src, Formula: kind == "formula", Kind: kind})
 		}
 	}
 	for i, b := range c.Exchange {
-		add(b.When, false, "exchange", i, "when")
+		add(b.When, "exchange", "exchange", i, "when")
 	}
 	for i, r := range c.Scoring.QSOValid {
-		add(r.When, false, "scoring", "qso_valid", i, "when")
+		add(r.When, "scoring", "scoring", "qso_valid", i, "when")
 	}
 	for i, r := range c.Scoring.QSOPoints {
-		add(r.When, false, "scoring", "qso_points", i, "when")
+		add(r.When, "scoring", "scoring", "qso_points", i, "when")
 	}
 	for i, m := range c.Scoring.Multipliers {
-		add(m.When, false, "scoring", "multipliers", i, "when")
+		add(m.When, "scoring", "scoring", "multipliers", i, "when")
 	}
 	for _, k := range sortedKeys(c.Scoring.Derive) {
-		add(c.Scoring.Derive[k], false, "scoring", "derive", k)
+		add(c.Scoring.Derive[k], "derive", "scoring", "derive", k)
 	}
 	for _, k := range sortedKeys(c.Definitions) {
-		add(c.Definitions[k].Expr, false, "definitions", k, "expr")
+		if e := c.Definitions[k].Expr; e != "" {
+			out = append(out, located{Path: ptr("definitions", k, "expr"), Src: e, Kind: "definition", Def: k})
+		}
 	}
 	for i, f := range c.OperatorProfile {
-		add(f.RequiredWhen, false, "operator_profile", i, "required_when")
-		add(f.Derive, false, "operator_profile", i, "derive")
+		add(f.RequiredWhen, "required_when", "operator_profile", i, "required_when")
+		add(f.Derive, "derive", "operator_profile", i, "derive")
 	}
-	add(c.Scoring.Formula, true, "scoring", "formula")
+	add(c.Scoring.Formula, "formula", "scoring", "formula")
 	return out
 }
 

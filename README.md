@@ -16,7 +16,7 @@ work; the rest follows.
 | Loader | YAML/JSON → Go types → canonical JSON | done |
 | Gate 1 | schema check against the embedded schemas | done |
 | Expressions | parser for conditions and `formula` | done |
-| Gate 2 | the checks in `spec/GATES.md` the schema cannot do | references done; expressions, completeness open |
+| Gate 2 | the checks in `spec/GATES.md` the schema cannot do | references and expressions done; completeness open |
 | Primitives | the nine primitives, each against its vectors | open |
 | Evaluator | score with a per-QSO breakdown | open |
 | Gate 3 + CLI | conformance cases, `acd validate`, `acd score` | open |
